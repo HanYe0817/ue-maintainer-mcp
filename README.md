@@ -71,3 +71,6 @@ uv run ruff check .
 ## Roadmap
 
 See [SPEC.md](SPEC.md) for the locked MVP scope and milestone plan.
+
+For broader product direction across indie-to-AAA Unreal projects, see
+[Universal Unreal Maintainer Opportunities](research/universal-unreal-maintainer-opportunities.md).
