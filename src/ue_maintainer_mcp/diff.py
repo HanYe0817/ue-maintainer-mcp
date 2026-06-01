@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 DIFF_FILE_RE = re.compile(r"^\+\+\+ b/(.+)$", re.MULTILINE)
+DIFF_GIT_RE = re.compile(r"^diff --git a/(.+?) b/(.+)$", re.MULTILINE)
 
 
 def _run_git_diff(base_ref: str | None, head_ref: str | None, cwd: Path) -> str:
@@ -16,16 +17,54 @@ def _run_git_diff(base_ref: str | None, head_ref: str | None, cwd: Path) -> str:
         args = ["git", "diff", "--no-ext-diff", base_ref]
     else:
         args = ["git", "diff", "--no-ext-diff"]
-    completed = subprocess.run(args, cwd=cwd, check=False, capture_output=True, text=True)
+    completed = subprocess.run(
+        args,
+        cwd=cwd,
+        check=False,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return completed.stdout
+
+
+def _run_git_status(cwd: Path) -> str:
+    completed = subprocess.run(
+        ["git", "status", "--porcelain=v1"],
+        cwd=cwd,
+        check=False,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
     return completed.stdout
 
 
 def _changed_files_from_diff(diff_text: str) -> list[str]:
     files = []
+    for match in DIFF_GIT_RE.finditer(diff_text):
+        old_path, new_path = match.groups()
+        files.extend([old_path.strip(), new_path.strip()])
     for match in DIFF_FILE_RE.finditer(diff_text):
         path = match.group(1).strip()
         if path != "/dev/null":
             files.append(path)
+    return sorted(path for path in set(files) if path != "/dev/null")
+
+
+def _changed_files_from_status(status_text: str) -> list[str]:
+    files = []
+    for line in status_text.splitlines():
+        if len(line) < 4:
+            continue
+        path = line[3:].strip()
+        if " -> " in path:
+            old_path, new_path = path.split(" -> ", 1)
+            files.extend([old_path.strip('"'), new_path.strip('"')])
+        else:
+            files.append(path.strip('"'))
     return sorted(set(files))
 
 
@@ -88,8 +127,13 @@ def diff_impact(
     project_path: str | None = None,
 ) -> dict[str, Any]:
     root = Path(project_path or ".").expanduser().resolve()
+    status_text = ""
     raw_diff = diff_text if diff_text is not None else _run_git_diff(base_ref, head_ref, root)
-    changed_files = _changed_files_from_diff(raw_diff)
+    changed_files = set(_changed_files_from_diff(raw_diff))
+    if diff_text is None and base_ref is None and head_ref is None:
+        status_text = _run_git_status(root)
+        changed_files.update(_changed_files_from_status(status_text))
+    changed_files = sorted(changed_files)
 
     grouped: dict[str, list[str]] = defaultdict(list)
     modules: set[str] = set()
@@ -129,5 +173,6 @@ def diff_impact(
         "suggested_checks": sorted(set(suggested_tests)),
         "findings": findings if detail_level != "summary" else findings[:10],
         "confidence": "medium" if changed_files else "low",
+        "git_status_entry_count": len(status_text.splitlines()) if status_text else None,
     }
     return result

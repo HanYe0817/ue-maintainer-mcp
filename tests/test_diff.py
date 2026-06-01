@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ue_maintainer_mcp.diff import classify_unreal_path, diff_impact
+from ue_maintainer_mcp.diff import _changed_files_from_status, classify_unreal_path, diff_impact
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -18,9 +18,27 @@ def test_diff_impact_groups_changed_files_and_suggests_checks() -> None:
     diff_text = (FIXTURES / "sample.diff").read_text(encoding="utf-8")
     result = diff_impact(diff_text=diff_text, project_path=str(FIXTURES / "sample_project"))
 
-    assert result["changed_file_count"] == 3
+    assert result["changed_file_count"] == 4
     assert "source" in result["groups"]
     assert "asset" in result["groups"]
     assert "config" in result["groups"]
     assert "run_tests" in result["suggested_checks"]
     assert "validate_assets" in result["suggested_checks"]
+
+
+def test_changed_files_from_status_includes_untracked_and_renames() -> None:
+    status = "\n".join(
+        [
+            " M Source/Game/Foo.cpp",
+            "A  Content/NewAsset.uasset",
+            "?? Source/Game/NewTest.cpp",
+            "R  Source/Game/Old.cpp -> Source/Game/New.cpp",
+        ]
+    )
+
+    files = _changed_files_from_status(status)
+
+    assert "Content/NewAsset.uasset" in files
+    assert "Source/Game/NewTest.cpp" in files
+    assert "Source/Game/Old.cpp" in files
+    assert "Source/Game/New.cpp" in files

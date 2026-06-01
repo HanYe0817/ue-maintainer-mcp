@@ -12,6 +12,13 @@ index 3333333..4444444 100644
 @@ -1 +1 @@
 -binary
 +binary
+diff --git a/Content/Old/DeletedAsset.uasset b/Content/Old/DeletedAsset.uasset
+deleted file mode 100644
+index 7777777..0000000
+--- a/Content/Old/DeletedAsset.uasset
++++ /dev/null
+@@ -1 +0,0 @@
+-binary
 diff --git a/Config/DefaultEngine.ini b/Config/DefaultEngine.ini
 index 5555555..6666666 100644
 --- a/Config/DefaultEngine.ini
