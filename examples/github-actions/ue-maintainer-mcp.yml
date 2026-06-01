@@ -1,0 +1,26 @@
+name: Unreal Maintainer Preflight
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  preflight:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Generate read-only preflight
+        run: uv run ue-maintainer-mcp release-preflight . > preflight.json
+
+      - name: Upload preflight report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ue-maintainer-preflight
+          path: preflight.json

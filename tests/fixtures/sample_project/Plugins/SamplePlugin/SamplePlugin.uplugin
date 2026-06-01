@@ -1,0 +1,15 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "1.0.0",
+  "FriendlyName": "Sample Plugin",
+  "Description": "Fixture plugin.",
+  "Category": "Testing",
+  "Modules": [
+    {
+      "Name": "SamplePlugin",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}

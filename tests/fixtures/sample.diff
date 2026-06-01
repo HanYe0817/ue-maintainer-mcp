@@ -1,0 +1,21 @@
+diff --git a/Source/SampleGame/Public/SampleActor.h b/Source/SampleGame/Public/SampleActor.h
+index 1111111..2222222 100644
+--- a/Source/SampleGame/Public/SampleActor.h
++++ b/Source/SampleGame/Public/SampleActor.h
+@@ -1,3 +1,4 @@
+ #pragma once
++class ASampleActor;
+diff --git a/Content/Maps/TestMap.umap b/Content/Maps/TestMap.umap
+index 3333333..4444444 100644
+--- a/Content/Maps/TestMap.umap
++++ b/Content/Maps/TestMap.umap
+@@ -1 +1 @@
+-binary
++binary
+diff --git a/Config/DefaultEngine.ini b/Config/DefaultEngine.ini
+index 5555555..6666666 100644
+--- a/Config/DefaultEngine.ini
++++ b/Config/DefaultEngine.ini
+@@ -1 +1,2 @@
+ [/Script/Engine.Engine]
++GameViewportClientClassName=/Script/Engine.GameViewportClient
