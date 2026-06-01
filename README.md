@@ -35,21 +35,35 @@ The server uses stdio transport by default for local MCP clients.
 
 ```powershell
 uv run ue-maintainer-mcp project-snapshot tests/fixtures/sample_project
+uv run ue-maintainer-mcp project-index tests/fixtures/sample_project
 uv run ue-maintainer-mcp diff-impact --diff-file tests/fixtures/sample.diff --project-path tests/fixtures/sample_project
+uv run ue-maintainer-mcp changed-areas --project-path tests/fixtures/sample_project
 uv run ue-maintainer-mcp triage-logs tests/fixtures/logs
 uv run ue-maintainer-mcp release-preflight tests/fixtures/sample_project
 ```
 
 ## MCP Tools
 
+- `project_index`: build a compact reusable index of project modules, plugins, content areas, and changed areas.
 - `project_snapshot`: summarize `.uproject`, modules, plugins, config, and directory structure.
+- `changed_area_summary`: compact changed files into reviewable source/content/plugin areas.
 - `diff_impact`: classify Unreal-specific PR changes and suggest checks.
-- `asset_dependency_audit`: find low-risk asset dependency signals from read-only scans.
+- `asset_dependency_audit`: find asset dependency signals from read-only scans or an exported Asset Registry JSON graph.
 - `api_lookup`: query a local Unreal API index, with a small seed index included.
 - `run_unreal_commandlet`: build safe allowlisted commandlet invocations.
-- `triage_unreal_logs`: convert Unreal logs into actionable findings.
+- `triage_unreal_logs`: convert Unreal logs into deduped actionable findings with noise filters.
 - `release_preflight`: aggregate maintainer checks into JSON and Markdown.
-- `review_report`: generate a PR-review-ready report.
+- `review_report`: generate compact role-aware PR review reports.
+
+## Advanced Direction
+
+The project is moving beyond ad hoc CLI wrappers toward a durable Unreal maintenance intelligence layer:
+
+- compact indexes instead of huge JSON dumps,
+- Asset Registry-backed dependency graph imports,
+- changed-area summaries instead of repeated per-file warnings,
+- log filtering and deduplication,
+- role-aware reports for maintainers, QA, tech artists, producers, and build engineers.
 
 ## Safety Defaults
 

@@ -1,0 +1,14 @@
+{
+  "assets": [
+    {
+      "package_name": "/Game/Maps/TestMap",
+      "class": "World",
+      "dependencies": ["/Game/Characters/Hero", "/Game/Missing/DeletedAsset"]
+    },
+    {
+      "package_name": "/Game/Characters/Hero",
+      "class": "Blueprint",
+      "dependencies": []
+    }
+  ]
+}

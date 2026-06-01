@@ -60,7 +60,28 @@ For the MVP, this project will not compete with full-control editor MCPs.
 
 ## MVP Tool Surface
 
-The MVP exposes eight top-level MCP tools.
+The MVP started with eight top-level MCP tools. The current high-signal surface adds compact
+index and changed-area query tools so agents do not need to consume huge raw reports.
+
+### 0. `project_index`
+
+Purpose:
+
+- Build a compact reusable project index for repeated agent queries.
+
+Inputs:
+
+- `project_path`: optional path to `.uproject` or project root.
+- `include_content`: boolean, default true.
+- `include_changed_areas`: boolean, default true.
+
+Outputs:
+
+- Project identity and engine version.
+- Module inventory.
+- Plugin inventory.
+- Content area inventory.
+- Compact changed-area summary.
 
 ### 1. `project_snapshot`
 
@@ -105,6 +126,19 @@ Outputs:
 - API or include-path risk hints.
 - Asset/reference risk hints.
 - Suggested tests and commandlets.
+
+### 2a. `changed_area_summary`
+
+Purpose:
+
+- Group changed files into compact source/content/plugin/config areas.
+- Avoid flooding agents with one repeated warning per asset.
+
+Outputs:
+
+- Changed file count.
+- Affected modules/plugins.
+- Changed areas with category counts, status counts, examples, and suggested focus.
 - Confidence level per finding.
 
 ### 3. `asset_dependency_audit`

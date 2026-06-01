@@ -12,4 +12,6 @@ def test_triage_unreal_logs_finds_errors_and_crashes() -> None:
     assert result["status"] == "fail"
     assert result["counts"]["error"] >= 1
     assert result["counts"]["crash"] >= 1
+    assert result["deduped_issue_count"] >= 1
     assert any(finding["category"] == "blueprint" for finding in result["findings"])
+    assert not any("chrome_main_delegate" in finding["message"] for finding in result["findings"])
